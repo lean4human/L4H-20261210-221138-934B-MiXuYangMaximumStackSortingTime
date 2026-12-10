@@ -9,5 +9,35 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-221138-934B-MiXuYangMaximumStackSortingTime",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For $\\pi\\in S_n$, let $m_{s\\circ t}(\\pi)$ be the least nonnegative integer $j$ such that $(s\\circ t)^j(\\pi)=\\operatorname{id}_n$. Mi, Xu, and Yang conjecture that for every integer $n\\ge 3$,\n$$\n\\max_{\\pi\\in S_n} m_{s\\circ t}(\\pi)=2n-5.\n$$",
+          "title": "Mi–Xu–Yang conjecture on the maximum sorting time of a partially restricted stack machine",
+          "value": "Determines the sharp worst-case number of iterations of the partially restricted stack machine needed to reach the identity."
+        },
+        "zh": {
+          "statement": "对 $\\pi\\in S_n$，记 $m_{s\\circ t}(\\pi)$ 为满足 $(s\\circ t)^j(\\pi)=\\operatorname{id}_n$ 的最小非负整数 $j$。Mi、Xu 和 Yang 猜想，对每个整数 $n\\ge 3$，都有\n$$\n\\max_{\\pi\\in S_n} m_{s\\circ t}(\\pi)=2n-5.\n$$",
+          "title": "Mi、Xu 和 Yang 关于部分受限栈机器最大排序次数的猜想",
+          "value": "确定部分受限栈机器将任意排列排序到恒等排列所需迭代次数的精确最大值。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Jared Mi",
+          "Jeffrey Xu",
+          "Jason Yang"
+        ],
+        "locator": "Printed page 7, Conjecture 5.1. The iteration count is defined at the end of page 6.",
+        "path": "README.md",
+        "prior_credit": "Jared Mi, Jeffrey Xu, and Jason Yang posed the conjecture and established attainment in Lemma 5.5.",
+        "revision": "75ab2460ee7204dafb2f61a37e17d319c425c14d",
+        "sha256": "f2982b5b14e43141505ef93f01c6afa57226397f8acd43ccb6b780148373884b"
+      },
+      "state": "preparing",
+      "target_digest": "95f96ea9cd19a4dab37d628bff92127de483a1d4ebdfa2f2bf20c7377e76fc37"
+    }
+  }
 }
