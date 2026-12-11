@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Length three is included. Lengths zero, one and two lie outside the convention established by Lemma 5.5.",
+      "clause": "permutation-domain",
+      "conclusion": "The quantified lists and the attaining witness both belong to the symmetric group of the stated length.",
+      "definitions": "The identity is the list of n successive naturals starting at one. List.Perm specifies exactly its reorderings.",
+      "dependencies": "List.range and permutation relations are standard finite-list operations in Mathlib. The target includes the entire permutation domain.",
+      "hypotheses": "The length restriction is three or greater, and the permutation hypothesis ensures length n and distinct entries.",
+      "nonvacuity": "The ascending identity belongs to the permutation domain for each allowed length, so the universal condition has genuine inputs.",
+      "quantifiers": "Every natural length at least three is quantified, and the upper bound ranges over every permutation of that length.",
+      "scope_and_credit": "The one-based identity and the symmetric group agree with Mi, Xu and Yang, printed page two, and the length convention follows page seven.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty stack can always accept the next entry. An empty input causes the current stack to be emitted directly.",
+      "clause": "stack-algorithm",
+      "conclusion": "The runner consumes all input entries, concatenates the outputs of the pushes and finally emits the remaining stack top first.",
+      "definitions": "The head of a stack list is its top. pushInput returns the popped prefix in order and the stack after the successful push.",
+      "dependencies": "Lean list recursion is the only mechanism needed for the push, pop and flush steps. Both allowed predicates are supplied within the target.",
+      "hypotheses": "Each map permits a singleton stack because all restricted patterns have length two. An empty initial stack is used.",
+      "nonvacuity": "The recursion decreases the stack length during retries and input length during processing, giving a defined map on every input permutation.",
+      "quantifiers": "The recursion processes each input entry in order and permits repeated popping for that same entry until the permitted push occurs.",
+      "scope_and_credit": "The greedy machine is defined on printed page one of the source, with figures illustrating the final flush and the same-input retry.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty stack and every singleton have no adjacent pair, so the restriction holds automatically on both.",
+      "clause": "west-map",
+      "conclusion": "The nondecreasing predicate accepts precisely the permitted top-to-bottom words on the permutation inputs in scope.",
+      "definitions": "On a word of distinct entries, avoidance of the decreasing pair is equivalent to increasing order and can be tested by adjacent comparisons.",
+      "dependencies": "The local adjacent comparison uses the standard natural-number order and the list stack runner defined above.",
+      "hypotheses": "The original input is a permutation, and popping and pushing preserve the distinctness of the entries held in the stack.",
+      "nonvacuity": "The predicate admits every increasing subword and allows a singleton push after finitely many retries.",
+      "quantifiers": "The restriction is tested on the proposed stack every time the next distinct entry is considered for pushing.",
+      "scope_and_credit": "West introduced the stack map, and Mi, Xu and Yang recall its top-to-bottom avoidance convention on printed page one.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty word and singletons contain neither pattern. Every two-entry distinct word contains exactly one of the two patterns.",
+      "clause": "partially-restricted-map",
+      "conclusion": "The map accepts exactly words that contain at most one of the increasing and decreasing length-two pattern types.",
+      "definitions": "A distinct-entry word lacking the decreasing pair is increasing, while a word lacking the increasing pair is decreasing. The Boolean disjunction expresses the allowance of one pattern type.",
+      "dependencies": "The local monotonicity predicates check adjacent pairs, which characterize monotonicity for the natural-number total order.",
+      "hypotheses": "The stack contains distinct entries from the original permutation. Relative comparisons consequently reduce to strict order, even though the Boolean tests use weak inequalities.",
+      "nonvacuity": "Both increasing and decreasing stacks of valid entries are permitted, so the local rule accepts concrete inputs and always admits singleton pushes.",
+      "quantifiers": "The two pattern types are assessed for every proposed stack during the run of the partially restricted map.",
+      "scope_and_credit": "The general distinct-pattern restriction is introduced on page one, and the particular map and containment definitions are on page two.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Each invocation flushes its own stack. The same composition applies to every permitted length, including three.",
+      "clause": "composition",
+      "conclusion": "The machine definition implements a single complete application of the composed stack-sorting machine.",
+      "definitions": "Function composition is modeled by applying the partially restricted stack runner to the permutation and then feeding its output to West’s runner.",
+      "dependencies": "The definition depends on the two local stack runners and contains no external sorting-time assumption.",
+      "hypotheses": "Both component maps use the same finite alphabet, preserve its entries, and begin with an empty stack for each invocation.",
+      "nonvacuity": "Every permutation supplies a valid input for both passes because the first pass outputs a reordering of its entries.",
+      "quantifiers": "One iteration acts on the current complete permutation and returns the input for the following iteration.",
+      "scope_and_credit": "The paper defines the general machine as the composition with West’s map on printed page two and studies this instance in Section 5.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At index zero the iterate equals the input, so the identity has first-hitting time zero and the earlier-index condition is vacuous there.",
+      "clause": "first-hitting-time",
+      "conclusion": "A time satisfying takesSorts is precisely the least nonnegative iteration index at which the identity is reached.",
+      "definitions": "Lean function iteration denotes repeated applications of the composed stack map. takesSorts combines equality at the candidate time with inequality at every preceding time.",
+      "dependencies": "Function iteration and natural order provide the definition. The source convergence result explains existence and is not introduced as a Lean assumption.",
+      "hypotheses": "The identity is fixed by the input length. The domain of interest consists of permutations of its entries.",
+      "nonvacuity": "Theorem 5.1 supplies the mathematical existence of a finite time in the paper. The target upper-bound clause explicitly requires such a time for every permutation.",
+      "quantifiers": "The time index is natural, and every natural index strictly below the candidate time must fail to reach the identity.",
+      "scope_and_credit": "The first-hitting definition appears at the end of printed page six immediately after the authors establish eventual sorting in Theorem 5.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At length three the bound is one and the time zero remains available for the identity. No lengths in the stipulated range are omitted.",
+      "clause": "maximum-upper-bound",
+      "conclusion": "The first conjunct gives the upper inequality for every sorting time. With the second conjunct it yields the exact maximum over the group.",
+      "definitions": "The bound is twice the input length minus five, and takesSorts requires first arrival at the identity at the given iteration.",
+      "dependencies": "Paper Theorem 5.1 gives convergence, which by itself does not supply the proposed uniform bound. Lean requires the bound as part of the proposition.",
+      "hypotheses": "The lower limit of three ensures ordinary nonnegative subtraction, while the permutation premise specifies precisely the original symmetric group.",
+      "nonvacuity": "For each allowed length the permutation domain contains at least the increasing identity. Each input must satisfy the quantified upper-bound obligation.",
+      "quantifiers": "For every natural length at least three and every permutation of the identity list, there must exist an exact first-hitting time no greater than the bound.",
+      "scope_and_credit": "Conjecture 5.1 on printed page seven is the original open upper-bound assertion by Mi, Xu and Yang. The full sharp value is retained.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At length three the middle block of the family in Lemma 5.5 is empty and the proposed witness has the form 213.",
+      "clause": "maximum-attainment",
+      "conclusion": "The second conjunct realizes equality with the proposed maximum. Together with the universal upper bound it expresses the sharp worst-case value.",
+      "definitions": "Attainment means exact first arrival at the identity at twice the length minus five, as defined by takesSorts.",
+      "dependencies": "The source attainment lemma supplies a known partial result. The Lean target still includes attainment and requires it in a complete proof.",
+      "hypotheses": "The witness must satisfy the same list permutation condition and the outer length restriction as the upper-bound clause.",
+      "nonvacuity": "Lemma 5.5 exhibits the family starting with two, followed by an avoiding permutation of the intermediate entries, then one and the largest entry.",
+      "quantifiers": "After each fixed allowed length, an existential quantifier requires a permutation in that same symmetric group attaining the proposed bound.",
+      "scope_and_credit": "Mi, Xu and Yang establish the attainment family in Lemma 5.5 on printed page seven. Their separate Conjecture 5.2 concerns a characterization of such permutations.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "91c16c1bab8507dc44a35a763b436cf9f7cf525f5b3df611f1b32ffe38b5c847",
+  "repository": "lean4human/L4H-20261210-221138-934B-MiXuYangMaximumStackSortingTime",
+  "reviewer_operation": "site-review-Cbq8See44PWqGs1oOMZ6MG-E_4mAPmCx26WT_MZoLIY",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen English statement and its assumptions preserve the full independently posed Conjecture 5.1 on printed page seven. The original source defines the stack algorithm and West restriction on page one, pattern containment and the second map on page two, and the first nonnegative hitting time after Theorem 5.1 on page six. The target includes the entire permutation domain, the explicit length convention justified by Lemma 5.5, the least-time condition, the universal upper bound, and a witness attaining the stated value. Both bilingual publication fields and the frozen manuscript were checked against these definitions. The separate Conjecture 5.2 and its fixed refutation concern an extremal characterization, leaving the maximum statement as a distinct open question.",
+  "source_digest": "f2982b5b14e43141505ef93f01c6afa57226397f8acd43ccb6b780148373884b",
+  "target_id": "proposition"
+}
