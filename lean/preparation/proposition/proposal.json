@@ -1,0 +1,119 @@
+{
+  "clauses": [
+    {
+      "excerpt": "$S_n$ is the set of permutations of $\\{1,\\ldots,n\\}$, and $\\operatorname{id}_n=12\\cdots n$.",
+      "id": "permutation-domain",
+      "lean_fragment": "  ∀ n : Nat, 3 ≤ n →\n    let identity := List.range' 1 n\n    let takesSorts (pi : List Nat) (j : Nat) : Prop :=\n      machine^[j] pi = identity ∧\n        ∀ i : Nat, i < j → machine^[i] pi ≠ identity\n    let bound := 2 * n - 5\n    (∀ pi : List Nat, pi.Perm identity → ∃ j : Nat, j ≤ bound ∧ takesSorts pi j) ∧\n      (∃ pi : List Nat, pi.Perm identity ∧ takesSorts pi bound)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Both stack maps start with an empty stack and read the permutation from left to right. Push the next entry if the resulting stack satisfies the map's restriction when read from top to bottom. Otherwise, pop the top entry to the output and retry the same input entry. After the input is exhausted, pop the remaining entries to the output in order from the top.",
+      "id": "stack-algorithm",
+      "lean_fragment": "  let pushInput (allowed : List Nat → Bool) (next : Nat) (stack : List Nat) :\n      List Nat × List Nat :=\n    List.rec (motive := fun _ => List Nat × List Nat)\n      ([], [next])\n      (fun top rest afterPop =>\n        let pushed := next :: top :: rest\n        if allowed pushed = true then\n          ([], pushed)\n        else\n          (top :: afterPop.1, afterPop.2))\n      stack\n  let stackRun (allowed : List Nat → Bool) (input : List Nat) : List Nat :=\n    List.rec (motive := fun _ => List Nat → List Nat)\n      (fun stack => stack)\n      (fun next _ runRest stack =>\n        let pushed := pushInput allowed next stack\n        pushed.1 ++ runRest pushed.2)\n      input []",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "West's map $s$ requires the stack to avoid the pattern $21$.",
+      "id": "west-map",
+      "lean_fragment": "  let nondecreasing (stack : List Nat) : Bool :=\n    (stack.zip (stack.drop 1)).all (fun pair => decide (pair.1 ≤ pair.2))\n  let nonincreasing (stack : List Nat) : Bool :=\n    (stack.zip (stack.drop 1)).all (fun pair => decide (pair.2 ≤ pair.1))\n  let pushInput (allowed : List Nat → Bool) (next : Nat) (stack : List Nat) :\n      List Nat × List Nat :=\n    List.rec (motive := fun _ => List Nat × List Nat)\n      ([], [next])\n      (fun top rest afterPop =>\n        let pushed := next :: top :: rest\n        if allowed pushed = true then\n          ([], pushed)\n        else\n          (top :: afterPop.1, afterPop.2))\n      stack\n  let stackRun (allowed : List Nat → Bool) (input : List Nat) : List Nat :=\n    List.rec (motive := fun _ => List Nat → List Nat)\n      (fun stack => stack)\n      (fun next _ runRest stack =>\n        let pushed := pushInput allowed next stack\n        pushed.1 ++ runRest pushed.2)\n      input []\n  let s := stackRun nondecreasing",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A word contains a pattern if it has a subsequence with the same relative order. West's map $s$ requires the stack to avoid the pattern $21$. The map $t=s_{(\\{12,21\\},1)}$ requires the stack to contain at most one of the two distinct patterns $12$ and $21$.",
+      "id": "partially-restricted-map",
+      "lean_fragment": "  let nondecreasing (stack : List Nat) : Bool :=\n    (stack.zip (stack.drop 1)).all (fun pair => decide (pair.1 ≤ pair.2))\n  let nonincreasing (stack : List Nat) : Bool :=\n    (stack.zip (stack.drop 1)).all (fun pair => decide (pair.2 ≤ pair.1))\n  let pushInput (allowed : List Nat → Bool) (next : Nat) (stack : List Nat) :\n      List Nat × List Nat :=\n    List.rec (motive := fun _ => List Nat × List Nat)\n      ([], [next])\n      (fun top rest afterPop =>\n        let pushed := next :: top :: rest\n        if allowed pushed = true then\n          ([], pushed)\n        else\n          (top :: afterPop.1, afterPop.2))\n      stack\n  let stackRun (allowed : List Nat → Bool) (input : List Nat) : List Nat :=\n    List.rec (motive := fun _ => List Nat → List Nat)\n      (fun stack => stack)\n      (fun next _ runRest stack =>\n        let pushed := pushInput allowed next stack\n        pushed.1 ++ runRest pushed.2)\n      input []\n  let s := stackRun nondecreasing\n  let t := stackRun (fun stack => nondecreasing stack || nonincreasing stack)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each application of $s\\circ t$ applies $t$ first and then $s$.",
+      "id": "composition",
+      "lean_fragment": "  let s := stackRun nondecreasing\n  let t := stackRun (fun stack => nondecreasing stack || nonincreasing stack)\n  let machine (pi : List Nat) : List Nat := s (t pi)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $\\pi\\in S_n$, let $m_{s\\circ t}(\\pi)$ be the least nonnegative integer $j$ such that $(s\\circ t)^j(\\pi)=\\operatorname{id}_n$.",
+      "id": "first-hitting-time",
+      "lean_fragment": "  ∀ n : Nat, 3 ≤ n →\n    let identity := List.range' 1 n\n    let takesSorts (pi : List Nat) (j : Nat) : Prop :=\n      machine^[j] pi = identity ∧\n        ∀ i : Nat, i < j → machine^[i] pi ≠ identity",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Mi, Xu, and Yang conjecture that for every integer $n\\ge 3$,\n$$\n\\max_{\\pi\\in S_n} m_{s\\circ t}(\\pi)=2n-5.\n$$",
+      "id": "maximum-upper-bound",
+      "lean_fragment": "  ∀ n : Nat, 3 ≤ n →\n    let identity := List.range' 1 n\n    let takesSorts (pi : List Nat) (j : Nat) : Prop :=\n      machine^[j] pi = identity ∧\n        ∀ i : Nat, i < j → machine^[i] pi ≠ identity\n    let bound := 2 * n - 5\n    (∀ pi : List Nat, pi.Perm identity → ∃ j : Nat, j ≤ bound ∧ takesSorts pi j) ∧\n      (∃ pi : List Nat, pi.Perm identity ∧ takesSorts pi bound)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Mi, Xu, and Yang conjecture that for every integer $n\\ge 3$,\n$$\n\\max_{\\pi\\in S_n} m_{s\\circ t}(\\pi)=2n-5.\n$$",
+      "id": "maximum-attainment",
+      "lean_fragment": "    let bound := 2 * n - 5\n    (∀ pi : List Nat, pi.Perm identity → ∃ j : Nat, j ≤ bound ∧ takesSorts pi j) ∧\n      (∃ pi : List Nat, pi.Perm identity ∧ takesSorts pi bound)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-75ab2460ee7204dafb2f61a37e17d319c425c14d",
+  "reading": {
+    "en": {
+      "contribution": "The frozen proposition retains both the universal upper bound and a permutation attaining it at every length of at least three. First-hitting time excludes every earlier arrival at the identity.",
+      "credit": "Jared Mi, Jeffrey Xu and Jason Yang posed Conjecture 5.1 in Partially Restricted Stacks as Functions, published in 2025. Their Lemma 5.5 establishes the attaining family, and their Theorem 5.1 establishes eventual sorting.",
+      "motivation": "Mi, Xu and Yang prove that repeated applications of the partially restricted stack machine eventually sort every permutation. They then ask for the sharp worst-case number of applications.",
+      "statement": "For $\\pi\\in S_n$, let $m_{s\\circ t}(\\pi)$ be the least nonnegative integer $j$ such that $(s\\circ t)^j(\\pi)=\\operatorname{id}_n$. Mi, Xu, and Yang conjecture that for every integer $n\\ge 3$,\n$$\n\\max_{\\pi\\in S_n} m_{s\\circ t}(\\pi)=2n-5.\n$$",
+      "title": "Mi–Xu–Yang conjecture on the maximum sorting time of a partially restricted stack machine"
+    },
+    "zh": {
+      "contribution": "冻结命题要求每个至少为三的长度都满足普遍上界，同时存在一个排列恰好达到该上界。排序时间取首次到达恒等排列的非负迭代次数。",
+      "credit": "Jared Mi、Jeffrey Xu 和 Jason Yang 在二〇二五年发表的论文中提出猜想 5.1。他们在定理 5.1 中证明最终排序，并在引理 5.5 中证明达到猜测次数的例族。",
+      "motivation": "Mi、Xu 和 Yang 证明反复应用部分受限栈机器最终能够将所有排列排序到恒等排列，并进一步追问最坏情形所需的精确迭代次数。",
+      "statement": "对 $\\pi\\in S_n$，记 $m_{s\\circ t}(\\pi)$ 为满足 $(s\\circ t)^j(\\pi)=\\operatorname{id}_n$ 的最小非负整数 $j$。Mi、Xu 和 Yang 猜想，对每个整数 $n\\ge 3$，都有\n$$\n\\max_{\\pi\\in S_n} m_{s\\circ t}(\\pi)=2n-5.\n$$",
+      "title": "Mi、Xu 和 Yang 关于部分受限栈机器最大排序次数的猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-221138-934B-MiXuYangMaximumStackSortingTime",
+  "review_scope": {
+    "boundary_cases": "Length three is included, while smaller lengths are outside the intended nonnegative bound. The identity has time zero. Empty and singleton intermediate stacks satisfy the local restrictions, and distinct permutation entries justify adjacent monotonicity tests.",
+    "correspondence": {
+      "conclusion": "Every permutation has a first-hitting time at most twice its length minus five, and at least one permutation has exactly that first-hitting time at each allowed length.",
+      "correspondence": "A maximum equal to the proposed value is equivalent to the conjunction of a universal upper bound and attainment on the finite nonempty symmetric group. The first-hit definition and the local stack restrictions implement the source semantics.",
+      "definitions": "Printed pages one and two fix West’s map, pattern containment and the partially restricted stack rule. Page six defines the smallest nonnegative iteration index reaching the identity. The frozen target models these definitions directly using natural-number lists and function iteration.",
+      "hypotheses": "Every natural length at least three is considered. The input and attaining witness range over the permutations of the increasing list from one to that length. The length convention follows the adjacent source lemma.",
+      "reviewer": "site-review-Cbq8See44PWqGs1oOMZ6MG-E_4mAPmCx26WT_MZoLIY",
+      "scope": "The frozen proposition corresponds to the independently numbered Conjecture 5.1 of the original authors. Conjecture 5.2 separately proposes an extremal characterization. The fixed refutation of the characterization leaves the universal upper bound unresolved in the supplied evidence.",
+      "source_statement": "Printed page seven, Conjecture 5.1 states that the greatest first-hitting time of the composed stack machine equals twice the length minus five. The adjacent Lemma 5.5 supplies the length convention and attainment."
+    },
+    "dependencies": "The target imports Mathlib list support and defines the two restrictions, recursive operations, composition and first-hitting predicate locally. The original convergence and attainment results give mathematical context. Server-side elaboration and target admission remain pending.",
+    "domains": "Natural lengths at least three, one-based permutations represented by finite lists with the same entries as the identity, top-first stack lists, and nonnegative iteration indices.",
+    "nonvacuity": "Every allowed length has the identity as a permutation. The adjacent attainment lemma gives a family of permutations of each allowed length, and the upper-bound obligation applies to all permutations, including these witnesses.",
+    "preparer": "site-publication-75ab2460ee7204dafb2f61a37e17d319c425c14d",
+    "reviewer": "site-review-Cbq8See44PWqGs1oOMZ6MG-E_4mAPmCx26WT_MZoLIY",
+    "source_sha256": "f2982b5b14e43141505ef93f01c6afa57226397f8acd43ccb6b780148373884b",
+    "target_digest": "95f96ea9cd19a4dab37d628bff92127de483a1d4ebdfa2f2bf20c7377e76fc37"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Jared Mi",
+      "Jeffrey Xu",
+      "Jason Yang"
+    ],
+    "locator": "Printed page 7, Conjecture 5.1. The iteration count is defined at the end of page 6.",
+    "path": "README.md",
+    "prior_credit": "Jared Mi, Jeffrey Xu, and Jason Yang posed the conjecture and established attainment in Lemma 5.5.",
+    "revision": "75ab2460ee7204dafb2f61a37e17d319c425c14d",
+    "sha256": "f2982b5b14e43141505ef93f01c6afa57226397f8acd43ccb6b780148373884b"
+  },
+  "source_digest": "f2982b5b14e43141505ef93f01c6afa57226397f8acd43ccb6b780148373884b",
+  "sources": {
+    "README.md": {
+      "sha256": "f2982b5b14e43141505ef93f01c6afa57226397f8acd43ccb6b780148373884b"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Data.List.Sublists\n\ndef wishpool_target_prop : Prop :=\n  let nondecreasing (stack : List Nat) : Bool :=\n    (stack.zip (stack.drop 1)).all (fun pair => decide (pair.1 ≤ pair.2))\n  let nonincreasing (stack : List Nat) : Bool :=\n    (stack.zip (stack.drop 1)).all (fun pair => decide (pair.2 ≤ pair.1))\n  let pushInput (allowed : List Nat → Bool) (next : Nat) (stack : List Nat) :\n      List Nat × List Nat :=\n    List.rec (motive := fun _ => List Nat × List Nat)\n      ([], [next])\n      (fun top rest afterPop =>\n        let pushed := next :: top :: rest\n        if allowed pushed = true then\n          ([], pushed)\n        else\n          (top :: afterPop.1, afterPop.2))\n      stack\n  let stackRun (allowed : List Nat → Bool) (input : List Nat) : List Nat :=\n    List.rec (motive := fun _ => List Nat → List Nat)\n      (fun stack => stack)\n      (fun next _ runRest stack =>\n        let pushed := pushInput allowed next stack\n        pushed.1 ++ runRest pushed.2)\n      input []\n  let s := stackRun nondecreasing\n  let t := stackRun (fun stack => nondecreasing stack || nonincreasing stack)\n  let machine (pi : List Nat) : List Nat := s (t pi)\n  ∀ n : Nat, 3 ≤ n →\n    let identity := List.range' 1 n\n    let takesSorts (pi : List Nat) (j : Nat) : Prop :=\n      machine^[j] pi = identity ∧\n        ∀ i : Nat, i < j → machine^[i] pi ≠ identity\n    let bound := 2 * n - 5\n    (∀ pi : List Nat, pi.Perm identity → ∃ j : Nat, j ≤ bound ∧ takesSorts pi j) ∧\n      (∃ pi : List Nat, pi.Perm identity ∧ takesSorts pi bound)\n",
+    "state": "preparing",
+    "target_digest": "95f96ea9cd19a4dab37d628bff92127de483a1d4ebdfa2f2bf20c7377e76fc37"
+  },
+  "target_id": "proposition"
+}
